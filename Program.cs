@@ -6,79 +6,115 @@ namespace ControlEscolar
     {
         static void Main(string[] args)
         {
-            // Variables generales
-            int cantidadAlumnos;
+            Console.WriteLine("<<<<< BIENVENID@ A CONTROL ESCOLAR >>>>> ");
             
-            Console.WriteLine("--- SISTEMA DE CALIFICACIONES ---");
-            Console.Write("¿Cuántos alumnos deseas capturar?: ");
-            cantidadAlumnos = int.Parse(Console.ReadLine());
-
-            // CICLO PRINCIPAL: Se repite por cada alumno
-            for (int i = 1; i <= cantidadAlumnos; i++)
+            // se ingresa cant. de alumnos
+            Console.Write(" Cuantos alumnos se ingresaran?: "); 
+            int cantidadAlumnos = int.Parse(Console.ReadLine());
+            
+            int cantidadMaterias; 
+            
+            // para que sean entre 3 y 8 materias
+            do
             {
-                string nombreAlumno;
-                float sumaCalificaciones = 0;
-                float promedio = 0;
-                
-                // Usamos arreglos para guardar los nombres y notas de las 3 materias
-                // Esto es más limpio que crear materia1, materia2, materia3
-                string[] nombresMaterias = new string[3];
-                float[] calificaciones = new float[3];
-
-                Console.WriteLine("\n---------------------------------");
-                Console.WriteLine("Datos del Alumno #" + i);
-                Console.Write("Ingresa el nombre del alumno: ");
-                nombreAlumno = Console.ReadLine();
-
-                // CICLO SECUNDARIO: Pedir las 3 materias y calificaciones
-                for (int j = 0; j < 3; j++)
+                Console.Write(" Cuantas materias a evaluar (Min.3/Max.8)?: "); 
+                cantidadMaterias = int.Parse(Console.ReadLine());
+                if (cantidadMaterias < 3 || cantidadMaterias > 8)
                 {
-                    Console.Write($"Ingresa el nombre de la materia {j + 1}: ");
-                    nombresMaterias[j] = Console.ReadLine();
-
-                    Console.Write($"Ingresa la calificación de {nombresMaterias[j]}: ");
-                    calificaciones[j] = float.Parse(Console.ReadLine());
-
-                    // Vamos acumulando la suma para el promedio
-                    sumaCalificaciones = sumaCalificaciones + calificaciones[j];
+                    Console.WriteLine("Error: Solo se permiten entre 3 y 8 materias."); 
                 }
-
-                // CÁLCULO DEL PROMEDIO
-                promedio = sumaCalificaciones / 3;
-
-                // SALIDA DE DATOS
-                Console.WriteLine("\n--- RESULTADOS PARA: " + nombreAlumno + " ---");
-                Console.WriteLine("Materias cursadas:");
-                // Mostramos las materias que guardamos
-                for(int k = 0; k < 3; k++)
-                {
-                    Console.WriteLine("- " + nombresMaterias[k] + ": " + calificaciones[k]);
-                }
-                
-                Console.WriteLine("Calificación Final (Promedio): " + promedio);
-
-                // LÓGICA DE CLASIFICACIÓN (Rúbrica)
-                // Baja: Menor a 6 (asumido por lógica)
-                // Intermedia: 6 a 8 (dato explícito)
-                // Alta (Mayor): Mayor a 8 (asumido por lógica)
-                
-                if (promedio < 6)
-                {
-                    Console.WriteLine("Clasificación: BAJA (Reprobado)");
-                }
-                else if (promedio >= 6 && promedio <= 8)
-                {
-                    Console.WriteLine("Clasificación: INTERMEDIA");
-                }
-                else
-                {
-                    Console.WriteLine("Clasificación: ALTA (Mayor)");
-                }
+            } while (cantidadMaterias < 3 || cantidadMaterias > 8);
+            
+            // se piden nombres de las materias una vez
+            string[] nombresMaterias = new string[cantidadMaterias];
+            
+            Console.WriteLine("\n<<<<< Ingrese los nombres de las materias >>>>>");
+            for (int i = 0; i < cantidadMaterias; i++)
+            {
+                Console.Write($"Nombre de la materia {i + 1}: ");
+                nombresMaterias[i] = Console.ReadLine();
             }
 
-            // Pausa para que no se cierre la consola inmediatamente
-            Console.WriteLine("\nPresiona cualquier tecla para salir...");
-            Console.ReadKey();
+            // ingreso de alumno (c/u)
+            for (int i = 1; i <= cantidadAlumnos; i++)
+            {
+                Console.Clear(); 
+                Console.WriteLine($"\n<<<<< DATOS DEL ALUMN@ {i} >>>>>");
+                
+                Console.Write("Ingresa el nombre del alumn@: ");
+                string nombreAlumno = Console.ReadLine();
+
+                // para hacer las comparaciones de calificaciones
+                float suma = 0;
+                float masAlta = 0; 
+                float masBaja = 10; 
+
+                // para guardar las calif. del alumno
+                float[] calificaciones = new float[cantidadMaterias];
+
+                // ingres de calif. se comparan y se hace el promedio general
+                for (int j = 0; j < cantidadMaterias; j++)
+                {
+                    Console.Write($"Calificacion de {nombresMaterias[j]}: ");
+                    calificaciones[j] = float.Parse(Console.ReadLine());
+                    
+                    
+                    suma = suma + calificaciones[j];
+
+                    // comparacion calif. alta y baja
+                    if (calificaciones[j] > masAlta)
+                    {
+                        masAlta = calificaciones[j];
+                    }
+                    
+                    if (calificaciones[j] < masBaja)
+                    {
+                        masBaja = calificaciones[j];
+                    }
+                }
+
+                // promedio final
+                float promedio = suma / cantidadMaterias;
+
+                
+                Console.WriteLine($"\n>>>>>>>>>>>>>>>>>>>>>>>>");
+                Console.WriteLine($" BOLETA DE: {nombreAlumno}"); 
+                Console.WriteLine($"<<<<<<<<<<<<<<<<<<<<<<<<");
+
+                // clasificacion de calificaciones
+                for (int j = 0; j < cantidadMaterias; j++)
+                {
+                    float nota = calificaciones[j];
+                    string letrero = "";
+
+                    if (nota < 6)
+                    {
+                        letrero = "BAJA";
+                    }
+                    else if (nota >= 6 && nota <= 8)
+                    {
+                        letrero = "INTERMEDIA";
+                    }
+                    else 
+                    {
+                        letrero = "ALTA";
+                    }
+
+                    Console.WriteLine($"- {nombresMaterias[j]}: {nota} [{letrero}]");
+                }
+                // se imprimen los datos
+                Console.WriteLine(">>>>>>>>>>>>>>>>>>>>>>>>>>>>");
+                Console.WriteLine($"PROMEDIO FINAL: {promedio}");
+                Console.WriteLine($"Calificacion mas alta: {masAlta}");
+                Console.WriteLine($"Calificacion mas baja: {masBaja}");
+                Console.WriteLine("<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
+                
+                Console.WriteLine("\nPresiona una teccla para capturar al siguiente alumno");
+                Console.ReadLine(); 
+            }
+
+            Console.WriteLine("Se han ingresado todos los alumnos, fin del programa");
+            Console.ReadLine();
         }
     }
 }
